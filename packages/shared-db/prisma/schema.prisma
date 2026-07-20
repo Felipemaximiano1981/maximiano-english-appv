@@ -1,0 +1,101 @@
+// Schema compartilhado entre apps/web e apps/whatsapp-agent.
+// Fonte única de verdade para usuários, cursos, aulas, agendamentos e leads.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  FREE
+  PREMIUM
+  PRO
+}
+
+enum BookingSource {
+  WEB
+  WHATSAPP
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  RESCHEDULED
+  COMPLETED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  ENROLLED
+  LOST
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  phone     String?   @unique
+  plan      Plan      @default(FREE)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+
+  @@map("users")
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  level       String
+  description String
+  lessons     Lesson[]
+  createdAt   DateTime @default(now())
+
+  @@map("courses")
+}
+
+model Lesson {
+  id       String    @id @default(cuid())
+  courseId String
+  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title    String
+  order    Int
+  bookings Booking[]
+
+  @@map("lessons")
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId      String?
+  lesson        Lesson?       @relation(fields: [lessonId], references: [id])
+  scheduledFor  DateTime
+  googleEventId String?
+  source        BookingSource @default(WEB)
+  status        BookingStatus @default(CONFIRMED)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("bookings")
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  phone     String     @unique
+  name      String?
+  interest  String?
+  status    LeadStatus @default(NEW)
+  notes     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("leads")
+}

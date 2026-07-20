@@ -1,0 +1,22 @@
+{
+  "name": "maximiano-english-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma Maximiano English (cursos online) + Agente de WhatsApp integrado ao Google Calendar",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:agent": "npm run dev --workspace=apps/whatsapp-agent",
+    "build:web": "npm run build --workspace=apps/web",
+    "start:agent": "npm run start --workspace=apps/whatsapp-agent",
+    "prisma:generate": "npm run generate --workspace=packages/shared-db",
+    "prisma:migrate": "npm run migrate --workspace=packages/shared-db",
+    "prisma:deploy": "npm run deploy --workspace=packages/shared-db"
+  }
+}
